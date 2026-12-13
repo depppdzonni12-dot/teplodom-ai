@@ -19,7 +19,7 @@
   /* ╔══════════════════════════════════════════════════════════════════╗
      ║  ЕДИНСТВЕННОЕ, ЧТО НУЖНО ПОМЕНЯТЬ: адрес вашего прокси на Render ║
      ╚══════════════════════════════════════════════════════════════════╝ */
-  var ENDPOINT = 'https://teplodom-proxy.onrender.com/gemini';
+  var ENDPOINT = 'https://teplodom-proxy-o4x9.onrender.com/gemini';
 
   /* Внутри артефакта claude.ai модель уже есть — не вмешиваемся */
   if (window.claude && typeof window.claude.use === 'function') return;
