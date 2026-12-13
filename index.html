@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TeploDom AI — утепление дома и расходы на отопление</title>
+<meta name="description" content="TeploDom AI — ИИ-помощник по утеплению дома: расчёт теплопотерь, три варианта утепления и срок окупаемости для городов Казахстана. Команда Invincible.">
+<style>
+:root{
+  --bg:#0F1419; --bg2:#161D24; --card:#1C252E; --card2:#232E39;
+  --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.16);
+  --ink:#F2F5F7; --ink2:rgba(242,245,247,.72); --ink3:rgba(242,245,247,.46);
+  --warm:#FF9A3C; --warm2:#FFC46B; --hot:#FF6B4A; --cold:#5BA8D8;
+  --ok:#5BC98B; --warn:#FFC46B; --bad:#FF6B6B;
+  --r:14px; --r2:20px;
+  --ff:'Inter','Segoe UI',system-ui,-apple-system,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(70vw 50vh at 85% -5%, rgba(255,154,60,.16), transparent 60%),
+    radial-gradient(60vw 45vh at 5% 10%, rgba(91,168,216,.10), transparent 62%),
+    var(--bg);
+  color:var(--ink); font-family:var(--ff); font-size:16px; line-height:1.6;
+  -webkit-font-smoothing:antialiased; min-height:100vh;
+}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--warm);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1180px;margin-inline:auto;padding-inline:clamp(16px,4vw,32px)}
+
+/* шапка */
+.top{position:sticky;top:0;z-index:40;background:rgba(15,20,25,.82);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top__in{display:flex;align-items:center;gap:16px;padding:12px 0;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;font-size:1.05rem}
+.logo i{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+  background:linear-gradient(145deg,var(--warm),var(--hot));font-style:normal;font-size:15px}
+.logo span{color:var(--warm)}
+.top__team{margin-left:auto;font-size:.76rem;color:var(--ink3);letter-spacing:.08em;text-transform:uppercase}
+
+/* типографика */
+h1,h2,h3,h4{margin:0;letter-spacing:-.02em;line-height:1.15}
+h1{font-size:clamp(1.8rem,4.2vw,2.9rem);font-weight:800}
+h2{font-size:clamp(1.3rem,2.6vw,1.9rem);font-weight:800}
+h3{font-size:1.08rem;font-weight:700}
+.lede{color:var(--ink2);max-width:66ch;margin:14px 0 0}
+.eyebrow{font-size:.7rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--warm);margin:0 0 8px}
+.muted{color:var(--ink3);font-size:.84rem}
+.sec{padding-block:clamp(26px,4vw,48px)}
+
+/* карточки */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:clamp(16px,2.4vw,26px)}
+.card--flat{background:var(--bg2)}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* поля */
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+.field input,.field select{
+  background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:.68em .8em;
+  font-size:.95rem;width:100%;transition:border-color .2s}
+.field input:focus,.field select:focus{border-color:var(--warm);outline:none}
+.field small{color:var(--ink3);font-size:.75rem}
+.hint{font-size:.76rem;color:var(--ink3)}
+.field--bad input,.field--bad select{border-color:var(--bad);box-shadow:0 0 0 3px rgba(255,107,107,.18)}
+.field__err{color:var(--bad);font-size:.78rem;font-weight:600;line-height:1.4}
+.field__err.is-warn{color:var(--warn)}
+.field--warn input,.field--warn select{border-color:var(--warn)}
+
+/* кнопки */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;
+  padding:.78em 1.4em;border:0;border-radius:100px;cursor:pointer;font-weight:700;font-size:.9rem;
+  background:var(--card2);transition:transform .18s,background .2s,opacity .2s}
+.btn:hover{transform:translateY(-1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn--main{background:linear-gradient(135deg,var(--warm),var(--hot));color:#17120C}
+.btn--lg{padding:.95em 1.9em;font-size:1rem}
+.btn--sm{padding:.5em .95em;font-size:.8rem}
+.btn--ghost{background:transparent;box-shadow:inset 0 0 0 1px var(--line2);color:var(--ink2)}
+
+/* значки */
+.tag{display:inline-flex;align-items:center;gap:.4em;padding:.3em .7em;border-radius:100px;
+  font-size:.68rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
+.tag--code{background:rgba(91,168,216,.16);color:#9BD0F0}
+.tag--ai{background:rgba(255,154,60,.18);color:var(--warm2)}
+.tag--ok{background:rgba(91,201,139,.16);color:var(--ok)}
+.tag--warn{background:rgba(255,196,107,.16);color:var(--warn)}
+.tag--bad{background:rgba(255,107,107,.16);color:var(--bad)}
+
+/* показатели */
+.kpi{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.kpi__k{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+.kpi__v{font-size:clamp(1.25rem,2.4vw,1.7rem);font-weight:800;letter-spacing:-.025em;margin-top:4px;
+  font-variant-numeric:tabular-nums}
+.kpi__n{font-size:.78rem;color:var(--ink3);margin-top:3px}
+
+/* варианты */
+.opt{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:20px;
+  display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}
+.opt--best{border-color:var(--warm);box-shadow:0 0 0 1px rgba(255,154,60,.35)}
+.opt__bar{position:absolute;inset:0 0 auto 0;height:3px;background:var(--line2)}
+.opt--eco .opt__bar{background:var(--cold)}
+.opt--opt .opt__bar{background:var(--warm)}
+.opt--max .opt__bar{background:var(--hot)}
+.opt__t{font-size:1.15rem;font-weight:800}
+.opt dl{margin:0;display:grid;gap:7px}
+.opt dt{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+.opt dd{margin:2px 0 0;font-weight:600;font-size:.95rem}
+.big{font-size:1.5rem;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+
+/* полоса */
+.bar{height:7px;border-radius:7px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:7px;background:linear-gradient(90deg,var(--warm),var(--hot));
+  width:0;transition:width .8s cubic-bezier(.16,1,.3,1)}
+
+/* таблица */
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-size:.7rem;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-weight:700}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+
+/* заметки */
+.note{display:flex;gap:10px;padding:12px 15px;border-radius:var(--r);font-size:.85rem;line-height:1.5;
+  background:rgba(255,255,255,.04);color:var(--ink2);border:1px solid var(--line)}
+.note i{flex:0 0 auto;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;
+  font-style:normal;font-size:.62rem;font-weight:800;background:var(--warm);color:#17120C;margin-top:2px}
+.note--warn{background:rgba(255,196,107,.09);border-color:rgba(255,196,107,.3)}
+.note--bad{background:rgba(255,107,107,.1);border-color:rgba(255,107,107,.32)}
+.note--bad i{background:var(--bad);color:#fff}
+
+/* ИИ-блок */
+.ai{background:linear-gradient(150deg,rgba(255,154,60,.12),rgba(255,107,74,.05));
+  border:1px solid rgba(255,154,60,.28);border-radius:var(--r2);padding:clamp(16px,2.4vw,26px)}
+.ai__body{white-space:pre-wrap;line-height:1.65}
+.skel{height:12px;border-radius:6px;background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.14),rgba(255,255,255,.05));
+  background-size:200% 100%;animation:sk 1.4s linear infinite}
+@keyframes sk{to{background-position:-200% 0}}
+
+.drop{position:relative;border:2px dashed var(--line2);border-radius:var(--r);padding:22px;text-align:center;cursor:pointer;
+  transition:border-color .2s,background .2s}
+.drop:hover{border-color:var(--warm);background:rgba(255,154,60,.05)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,24px);z-index:80;
+  background:var(--card2);border:1px solid var(--line2);padding:11px 20px;border-radius:100px;font-size:.87rem;
+  opacity:0;visibility:hidden;transition:all .3s;max-width:92vw;text-align:center}
+.toast.on{transform:translate(-50%,0);opacity:1;visibility:visible}
+
+.foot{border-top:1px solid var(--line);margin-top:40px;padding:26px 0 40px;color:var(--ink3);font-size:.82rem}
+.hidden{display:none !important}
+
+@media (max-width:900px){ .g4{grid-template-columns:repeat(2,minmax(0,1fr))} .g3{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:620px){ .g2,.g4{grid-template-columns:minmax(0,1fr)} }
+@media print{ body{background:#fff;color:#000} .top,.btn,.drop,.no-print{display:none!important}
+  .card,.opt,.kpi,.ai{border:1px solid #ccc;background:#fff;color:#000} }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top__in">
+    <div class="logo"><i>🏠</i>TEPLO<span>DOM</span> AI</div>
+    <div class="top__team">Команда Invincible · РПЗС 25-2</div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ====== ВВОД ====== -->
+  <section class="sec" id="s-input">
+    <p class="eyebrow">Шаг 1 · Данные дома</p>
+    <h1>Сколько вы теряете на отоплении и что даст утепление</h1>
+    <p class="lede">Введите параметры дома — получите текущие теплопотери, три варианта утепления
+      и срок окупаемости в тенге. Расчёт выполняет код по теплотехническим формулам, а не языковая
+      модель: ИИ объясняет результат и помогает заполнить данные.</p>
+
+    <div class="row" style="margin:18px 0 22px">
+      <span class="tag tag--code">Расчёт — код</span>
+      <span class="tag tag--ai">Объяснение — ИИ</span>
+    </div>
+
+    <div class="note note--warn" id="exampleNote" style="margin-bottom:14px"><i>!</i><span>
+      <b>В полях стоят данные примера, а не вашего дома.</b> Замените площади, материал стен,
+      окна и отопление на свои — иначе расчёт будет про чужой дом.</span></div>
+
+    <div class="grid g2" style="align-items:start">
+      <div class="card">
+        <h3 style="margin-bottom:14px">Дом и климат</h3>
+        <div class="grid g2">
+          <div class="field">
+            <label for="city">Город</label>
+            <select id="city"></select>
+          </div>
+          <div class="field">
+            <label for="area">Отапливаемая площадь, м²</label>
+            <input id="area" type="number" value="120" min="10" max="2000" step="1">
+          </div>
+          <div class="field">
+            <label for="wallA">Площадь стен без окон, м²</label>
+            <input id="wallA" type="number" value="150" min="5" max="4000" step="1">
+            <small>Периметр × высоту минус окна</small>
+          </div>
+          <div class="field">
+            <label for="winA">Площадь окон, м²</label>
+            <input id="winA" type="number" value="18" min="0" max="500" step="0.5">
+          </div>
+          <div class="field">
+            <label for="roofA">Площадь кровли, м²</label>
+            <input id="roofA" type="number" value="80" min="0" max="2000" step="1">
+          </div>
+          <div class="field">
+            <label for="floorA">Площадь пола по грунту, м²</label>
+            <input id="floorA" type="number" value="80" min="0" max="2000" step="1">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:14px">Конструкции</h3>
+        <div class="grid g2">
+          <div class="field">
+            <label for="wallM">Материал стены</label>
+            <select id="wallM"></select>
+          </div>
+          <div class="field">
+            <label for="wallT">Толщина стены, мм</label>
+            <input id="wallT" type="number" value="380" min="50" max="1500" step="10">
+          </div>
+          <div class="field">
+            <label for="insM">Утеплитель сейчас</label>
+            <select id="insM"></select>
+          </div>
+          <div class="field">
+            <label for="insT">Толщина утеплителя, мм</label>
+            <input id="insT" type="number" value="0" min="0" max="400" step="10">
+            <small class="field__err hidden" id="insErr"></small>
+          </div>
+          <div class="field">
+            <label for="winM">Окна</label>
+            <select id="winM"></select>
+          </div>
+          <div class="field">
+            <label for="heat">Чем топите</label>
+            <select id="heat"></select>
+          </div>
+          <div class="field">
+            <label for="price">Цена топлива</label>
+            <input id="price" type="number" value="28" min="0" step="0.1">
+            <small id="priceUnit">тг за м³ газа</small>
+          </div>
+          <div class="field">
+            <label for="tin">Температура в доме, °C</label>
+            <input id="tin" type="number" value="20" min="14" max="26" step="1">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="row" style="justify-content:space-between;gap:14px">
+        <div>
+          <h3>Нет данных под рукой?</h3>
+          <p class="muted" style="margin:6px 0 0">Загрузите фото дома или чертёж — ИИ попробует определить
+            материал стен, этажность и прикинуть площади. Числа всё равно проверьте глазами.</p>
+        </div>
+        <span class="tag tag--ai">ИИ</span>
+      </div>
+      <label class="drop" style="margin-top:14px">
+        <input type="file" id="shot" accept="image/*">
+        <div style="font-weight:700">Перетащите фото или нажмите, чтобы выбрать</div>
+        <div class="muted" style="margin-top:4px">JPG или PNG до 20 МБ</div>
+      </label>
+      <div id="shotOut" style="margin-top:12px"></div>
+    </div>
+
+    <div class="row" style="margin-top:20px">
+      <button class="btn btn--main btn--lg" id="calc">Рассчитать</button>
+      <span class="muted">Расчёт мгновенный, считается в браузере</span>
+    </div>
+  </section>
+
+  <!-- ====== РЕЗУЛЬТАТ ====== -->
+  <section class="sec hidden" id="s-now">
+    <p class="eyebrow">Шаг 2 · Как сейчас</p>
+    <h2 id="nowTitle">Текущее состояние дома</h2>
+    <div class="grid g4" style="margin-top:18px">
+      <div class="kpi"><div class="kpi__k">Сопротивление стены</div><div class="kpi__v" id="kR">—</div><div class="kpi__n" id="kRn">м²·°C/Вт</div></div>
+      <div class="kpi"><div class="kpi__k">Расход тепла за год</div><div class="kpi__v" id="kQ">—</div><div class="kpi__n">кВт·ч</div></div>
+      <div class="kpi"><div class="kpi__k">Платите за отопление</div><div class="kpi__v" id="kC">—</div><div class="kpi__n">тенге за сезон</div></div>
+      <div class="kpi"><div class="kpi__k">Градусо-сутки</div><div class="kpi__v" id="kG">—</div><div class="kpi__n" id="kGn">ГСОП</div></div>
+    </div>
+
+    <div class="grid g2" style="margin-top:14px;align-items:start">
+      <div class="card">
+        <h3>Куда уходит тепло</h3>
+        <div id="lossTable" style="margin-top:12px"></div>
+      </div>
+      <div class="card">
+        <h3>Проверки</h3>
+        <div class="grid" style="margin-top:12px;gap:10px" id="checks"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== ВАРИАНТЫ ====== -->
+  <section class="sec hidden" id="s-opts">
+    <p class="eyebrow">Шаг 3 · Что делать</p>
+    <h2>Три варианта утепления</h2>
+    <p class="lede">Толщина подобрана так, чтобы выйти на нужное сопротивление для вашего климата.
+      Цены материалов и работ задайте свои — по умолчанию стоят ориентировочные.</p>
+
+    <div class="card card--flat" style="margin-top:16px">
+      <div class="row" style="justify-content:space-between">
+        <h3>Цены для расчёта окупаемости</h3>
+        <span class="tag tag--warn">Проверьте свои</span>
+      </div>
+      <div class="grid g3" style="margin-top:12px">
+        <div class="field"><label for="pWork">Работа по фасаду, тг/м²</label><input id="pWork" type="number" value="4500" min="0" step="100"></div>
+        <div class="field"><label for="pFin">Отделка и крепёж, тг/м²</label><input id="pFin" type="number" value="3500" min="0" step="100"></div>
+        <div class="field"><label for="pWin">Замена окна, тг/м²</label><input id="pWin" type="number" value="45000" min="0" step="1000"></div>
+      </div>
+      <p class="hint" style="margin-top:10px">Значения по умолчанию взяты как ориентир и не являются
+        рыночным прайсом. Подставьте цены из магазина в вашем городе — окупаемость пересчитается.</p>
+    </div>
+
+    <div class="grid g3" style="margin-top:16px" id="opts"></div>
+    <div id="optNote" style="margin-top:14px"></div>
+  </section>
+
+  <!-- ====== ИИ ====== -->
+  <section class="sec hidden" id="s-ai">
+    <p class="eyebrow">Шаг 4 · Объяснение</p>
+    <div class="ai">
+      <div class="row" style="justify-content:space-between">
+        <h2>Что всё это значит</h2>
+        <span class="tag tag--ai">Ответ ИИ</span>
+      </div>
+      <p class="lede" style="margin-top:8px">Модель получает только числа из расчёта — она их объясняет,
+        но не пересчитывает. Все цифры выше получены кодом.</p>
+      <div class="row" style="margin-top:14px">
+        <button class="btn btn--main" id="explain">Объяснить простым языком</button>
+        <button class="btn btn--ghost" id="explainEn">Explain in English</button>
+      </div>
+      <div id="aiOut" style="margin-top:16px"></div>
+
+      <div style="margin-top:20px;border-top:1px solid var(--line);padding-top:16px">
+        <div class="field">
+          <label for="q">Спросить про свой дом</label>
+          <input id="q" type="text" placeholder="Например: стоит ли менять окна или сначала утеплить стены?">
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn btn--sm" id="ask">Спросить</button>
+        </div>
+        <div id="qOut" style="margin-top:14px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== ОТЧЁТ ====== -->
+  <section class="sec hidden" id="s-rep">
+    <p class="eyebrow">Шаг 5 · Отчёт</p>
+    <h2>Забрать результат</h2>
+    <p class="lede">Отчёт собирается из расчёта: исходные данные, текущее состояние, три варианта и выводы.</p>
+    <div class="row" style="margin-top:14px">
+      <button class="btn btn--main" id="dl">Скачать отчёт</button>
+      <button class="btn btn--ghost" id="prt">Печать или PDF</button>
+      <button class="btn btn--ghost" id="cp">Скопировать текстом</button>
+    </div>
+    <div class="card" style="margin-top:16px"><pre id="repPre" style="margin:0;white-space:pre-wrap;font:inherit;font-size:.85rem;color:var(--ink2);max-height:340px;overflow:auto"></pre></div>
+  </section>
+
+  <!-- ====== МЕТОДИКА ====== -->
+  <section class="sec" id="s-method">
+    <p class="eyebrow">Как это считается</p>
+    <h2>Методика и честные ограничения</h2>
+    <div class="grid g2" style="margin-top:16px;align-items:start">
+      <div class="card">
+        <h3>Формулы</h3>
+        <div style="margin-top:10px;font-size:.88rem;color:var(--ink2);line-height:1.75">
+          <p style="margin:0 0 8px"><b>Сопротивление теплопередаче:</b><br>
+            R = 1/8,7 + Σ(δ / λ) + 1/23, где δ — толщина слоя в метрах, λ — теплопроводность Вт/(м·°C)</p>
+          <p style="margin:0 0 8px"><b>Градусо-сутки:</b><br>
+            ГСОП = (t<sub>внутр</sub> − t<sub>ср.отоп</sub>) × z<sub>отоп</sub></p>
+          <p style="margin:0 0 8px"><b>Теплопотери через оболочку:</b><br>
+            Q = Σ(A / R) × ГСОП × 24 / 1000, кВт·ч за сезон</p>
+          <p style="margin:0 0 8px"><b>Вентиляция и инфильтрация:</b><br>
+            Q<sub>в</sub> = n × V × ρ × c × ГСОП × 24 / 3600 при кратности n = 0,5 1/ч</p>
+          <p style="margin:0 0 8px"><b>Требуемое сопротивление:</b><br>
+            R<sub>треб</sub> = a × ГСОП + b</p>
+          <p style="margin:0"><b>Окупаемость:</b> вложения ÷ годовая экономия в тенге</p>
+        </div>
+      </div>
+      <div class="grid" style="gap:12px">
+        <div class="note note--warn"><i>!</i><span><b>Это не проект и не экспертиза.</b>
+          Расчёт оценочный, по усреднённой геометрии дома. Он не заменяет теплотехнический раздел
+          проекта и обследование тепловизором.</span></div>
+        <div class="note"><i>i</i><span><b>Климатические данные справочные.</b>
+          Средняя температура и длительность отопительного периода по городам взяты как справочные
+          и требуют сверки с действующей редакцией СП РК по строительной климатологии.</span></div>
+        <div class="note"><i>i</i><span><b>Коэффициенты λ.</b> Теплопроводность материалов взята
+          для сухого состояния по справочным данным. В реальной кладке влажность повышает λ,
+          поэтому фактические теплопотери обычно выше расчётных на 5–15%.</span></div>
+        <div class="note"><i>i</i><span><b>Цены вы задаёте сами.</b> Стоимость работ и материалов
+          по умолчанию — ориентир, а не прайс. Окупаемость меняется вместе с ними.</span></div>
+        <div class="note note--bad"><i>!</i><span><b>ИИ не считает.</b> Языковая модель только
+          объясняет готовые числа и помогает заполнить форму. Если модель недоступна, расчёт
+          работает полностью.</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="row" style="justify-content:space-between">
+      <span>TeploDom AI · команда Invincible · группа РПЗС 25-2</span>
+      <span>Учебный проект · не является проектной документацией</span>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script src="ai-gemini.js"></script>
+<script>
+(function(){
+"use strict";
+
+/* ─────────── справочные данные ─────────── */
+
+/* Климат городов РК: t — средняя температура отопительного периода, °C;
+   z — продолжительность отопительного периода, сут; td — расчётная зимняя, °C.
+   Значения справочные, требуют сверки с действующей редакцией СП РК. */
+var CITIES = [
+  {n:'Астана',            t:-6.9, z:221, td:-35},
+  {n:'Алматы',            t: 1.0, z:166, td:-25},
+  {n:'Шымкент',           t: 2.8, z:143, td:-17},
+  {n:'Актобе',            t:-5.6, z:199, td:-31},
+  {n:'Караганда',         t:-6.5, z:214, td:-32},
+  {n:'Тараз',             t: 2.0, z:148, td:-20},
+  {n:'Павлодар',          t:-7.8, z:209, td:-35},
+  {n:'Усть-Каменогорск',  t:-7.0, z:206, td:-37},
+  {n:'Семей',             t:-8.0, z:208, td:-38},
+  {n:'Атырау',            t:-1.5, z:174, td:-25},
+  {n:'Костанай',          t:-7.3, z:212, td:-35},
+  {n:'Кызылорда',         t: 1.5, z:150, td:-22},
+  {n:'Уральск',           t:-5.5, z:195, td:-30},
+  {n:'Петропавловск',     t:-8.0, z:219, td:-36},
+  {n:'Актау',             t: 2.4, z:158, td:-17},
+  {n:'Туркестан',         t: 2.5, z:140, td:-19},
+  {n:'Кокшетау',          t:-7.5, z:215, td:-34},
+  {n:'Талдыкорган',       t: 0.5, z:165, td:-25}
+];
+
+/* Материалы стен: λ, Вт/(м·°C) — справочные значения для сухого состояния */
+var WALLS = [
+  {n:'Кирпич глиняный полнотелый', l:0.70},
+  {n:'Кирпич силикатный',          l:0.76},
+  {n:'Кирпич пустотелый',          l:0.52},
+  {n:'Газоблок D500',              l:0.14},
+  {n:'Газоблок D600',              l:0.18},
+  {n:'Пеноблок D700',              l:0.21},
+  {n:'Шлакоблок',                  l:0.50},
+  {n:'Керамзитобетон',             l:0.47},
+  {n:'Бетон, железобетон',         l:1.69},
+  {n:'Дерево, брус',               l:0.14},
+  {n:'Саман, глинобит',            l:0.70}
+];
+
+/* Утеплители */
+var INS = [
+  {n:'Нет утеплителя',             l:0,     p:0},
+  {n:'Пенопласт ППС-16',           l:0.044, p:1900},
+  {n:'Пенопласт ППС-25',           l:0.039, p:2600},
+  {n:'Минвата плита 100 кг/м³',    l:0.045, p:3200},
+  {n:'Минвата фасадная 145 кг/м³', l:0.042, p:4400},
+  {n:'Экструзия ЭППС',             l:0.032, p:5600},
+  {n:'Эковата',                    l:0.041, p:2800},
+  {n:'ППУ напыляемый',             l:0.028, p:7200}
+];
+/* p — ориентировочная цена за м² при толщине 50 мм, тенге. Пользователь задаёт свои. */
+
+/* Окна: приведённое сопротивление теплопередаче, м²·°C/Вт */
+var WINS = [
+  {n:'Старое деревянное, одинарное', r:0.18},
+  {n:'Старое деревянное, двойное',   r:0.34},
+  {n:'Однокамерный стеклопакет',     r:0.35},
+  {n:'Двухкамерный стеклопакет',     r:0.50},
+  {n:'Двухкамерный с И-стеклом',     r:0.60},
+  {n:'Тёплый профиль, энергопакет',  r:0.75}
+];
+
+/* Источники тепла: e — КПД, kwh — кВт·ч в единице топлива, u — единица цены */
+var HEAT = [
+  {n:'Природный газ',      e:0.92, kwh:9.5,  u:'тг за м³ газа',     d:28},
+  {n:'Электричество',      e:0.99, kwh:1,    u:'тг за кВт·ч',       d:26},
+  {n:'Уголь',              e:0.62, kwh:5.5,  u:'тг за кг угля',     d:28},
+  {n:'Центральное (ТЭЦ)',  e:1.00, kwh:1163, u:'тг за Гкал',        d:9500}
+];
+
+var RSI = 1/8.7, RSE = 1/23;      /* сопротивления на поверхностях */
+var PAYBACK_MAX = 30;             /* дольше этого считаем «деньгами не окупается» */
+var AIR_N = 0.5, AIR_H = 2.7;     /* кратность воздухообмена и высота этажа */
+
+/* ─────────── мелкие помощники ─────────── */
+var $ = function(s){ return document.querySelector(s); };
+function el(tag, attrs, kids){
+  var p = tag.split('.'), n = document.createElement(p[0]||'div');
+  if (p.length>1) n.className = p.slice(1).join(' ');
+  if (attrs) for (var k in attrs){
+    var v = attrs[k];
+    if (v===null||v===undefined||v===false) continue;
+    if (k==='text') n.textContent = v;
+    else if (k==='html') n.innerHTML = v;
+    else if (k.slice(0,2)==='on') n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v===true?'':v);
+  }
+  (Array.isArray(kids)?kids:[kids]).forEach(function(c){
+    if (c===null||c===undefined||c===false) return;
+    n.appendChild(c instanceof Node ? c : document.createTextNode(String(c)));
+  });
+  return n;
+}
+function clear(n){ while(n.firstChild) n.removeChild(n.firstChild); return n; }
+function num(v,d){ var x=parseFloat(v); return isFinite(x)?x:(d||0); }
+function fmt(x,d){
+  if (!isFinite(x)) return '—';
+  return x.toLocaleString('ru-RU',{minimumFractionDigits:d||0,maximumFractionDigits:d||0});
+}
+var toastT=null;
+function toast(m){
+  var t=$('#toast'); t.textContent=m; t.classList.add('on');
+  clearTimeout(toastT); toastT=setTimeout(function(){t.classList.remove('on');},3800);
+}
+
+/* ─────────── заполнение списков ─────────── */
+function fill(sel, arr, label, idx){
+  var s=$(sel); clear(s);
+  arr.forEach(function(o,i){ s.appendChild(el('option',{value:i,text:label(o)})); });
+  s.value = idx||0;
+}
+fill('#city',  CITIES, function(o){return o.n;}, 1);
+fill('#wallM', WALLS,  function(o){return o.n + '  ·  λ ' + o.l;}, 0);
+fill('#insM',  INS,    function(o){return o.n + (o.l?('  ·  λ '+o.l):'');}, 0);
+fill('#winM',  WINS,   function(o){return o.n + '  ·  R ' + o.r;}, 2);
+fill('#heat',  HEAT,   function(o){return o.n;}, 0);
+
+$('#heat').addEventListener('change', function(){
+  var h = HEAT[+this.value];
+  $('#priceUnit').textContent = h.u;
+  $('#price').value = h.d;
+});
+
+/* ─────────── расчётное ядро ─────────── */
+function readInput(){
+  return {
+    city:  CITIES[+$('#city').value],
+    area:  num($('#area').value,100),
+    wallA: num($('#wallA').value,0),
+    winA:  num($('#winA').value,0),
+    roofA: num($('#roofA').value,0),
+    floorA:num($('#floorA').value,0),
+    wall:  WALLS[+$('#wallM').value],
+    wallT: num($('#wallT').value,0)/1000,
+    ins:   INS[+$('#insM').value],
+    insT:  num($('#insT').value,0)/1000,
+    win:   WINS[+$('#winM').value],
+    heat:  HEAT[+$('#heat').value],
+    price: num($('#price').value,0),
+    tin:   num($('#tin').value,20),
+    pWork: num($('#pWork').value,0),
+    pFin:  num($('#pFin').value,0),
+    pWin:  num($('#pWin').value,0)
+  };
+}
+
+function wallR(d, insLambda, insThick){
+  var r = RSI + RSE;
+  if (d.wall.l>0) r += d.wallT / d.wall.l;
+  if (insLambda>0 && insThick>0) r += insThick / insLambda;
+  return r;
+}
+
+/* Расход тепла за отопительный сезон, кВт·ч */
+function season(d, rWall, rWin){
+  var gsop = (d.tin - d.city.t) * d.city.z;
+  var rRoof = 2.2, rFloor = 2.0;          /* усреднённые значения, если не заданы */
+  var env = (d.wallA / rWall) + (d.winA / rWin) +
+            (d.roofA / rRoof) + (d.floorA / rFloor);
+  var qEnv = env * gsop * 24 / 1000;
+  var vol  = d.area * AIR_H;
+  var qAir = AIR_N * vol * 1.2 * 1.005 * gsop * 24 / 3600;
+  return {
+    gsop: gsop,
+    parts: {
+      wall:  d.wallA / rWall  * gsop * 24 / 1000,
+      win:   d.winA  / rWin   * gsop * 24 / 1000,
+      roof:  d.roofA / rRoof  * gsop * 24 / 1000,
+      floor: d.floorA/ rFloor * gsop * 24 / 1000,
+      air:   qAir
+    },
+    total: qEnv + qAir
+  };
+}
+
+function cost(d, kwh){
+  var fuel = kwh / d.heat.e / d.heat.kwh;   /* единиц топлива */
+  return fuel * d.price;
+}
+
+/* Требуемое сопротивление стены для данного климата */
+function reqR(gsop){ return 0.00035 * gsop + 1.4; }
+
+/* Температура на внутренней поверхности и риск конденсата */
+function dewCheck(d, rWall){
+  var dt = d.tin - d.city.td;
+  var tSi = d.tin - dt * RSI / rWall;
+  /* точка росы при 55% влажности, приближение Магнуса */
+  var rh = 0.55, a = 17.27, b = 237.7;
+  var g  = Math.log(rh) + a * d.tin / (b + d.tin);
+  var td = b * g / (a - g);
+  return { tSi: tSi, dew: td, risk: tSi < td + 0.5 };
+}
+
+function insProblem(d){
+  if (d.ins.l > 0 && !(d.insT > 0))
+    return 'Вы выбрали утеплитель, но не указали его толщину — без неё он не попадёт в расчёт. Укажите толщину в мм или выберите «Нет утеплителя».';
+  if (d.ins.l === 0 && d.insT > 0)
+    return 'Указана толщина утеплителя, но сам утеплитель не выбран. Выберите материал или поставьте толщину 0.';
+  return '';
+}
+/* Найдено на тесте: введено 2 мм — таких плит не бывает, вероятно пропущен ноль.
+   Не блокируем (человек может знать лучше), но предупреждаем. */
+function insWarn(d){
+  if (d.ins.l > 0 && d.insT > 0 && d.insT < 0.02)
+    return 'Очень тонкий слой — ' + fmt(d.insT*1000) + ' мм. Плиты утеплителя обычно от 20 мм и толще: проверьте, не пропущен ли ноль.';
+  return '';
+}
+function showInsError(msg, focus, warn){
+  var box = $('#insErr'), fT = $('#insT').parentNode, fM = $('#insM').parentNode;
+  fT.classList.toggle('field--bad', !!msg && !warn);
+  fM.classList.toggle('field--bad', !!msg && !warn);
+  fT.classList.toggle('field--warn', !!msg && !!warn);
+  box.classList.toggle('is-warn', !!warn);
+  box.textContent = msg || '';
+  box.classList.toggle('hidden', !msg);
+  if (msg && focus){
+    fT.scrollIntoView({behavior:'smooth', block:'center'});
+    setTimeout(function(){ $('#insT').focus(); }, 350);
+  }
+}
+['#insM','#insT'].forEach(function(s){
+  ['change','input'].forEach(function(ev){
+    $(s).addEventListener(ev, function(){
+      var d = readInput(), bad = insProblem(d);
+      if (bad) showInsError(bad, false, false); else showInsError(insWarn(d), false, true);
+    });
+  });
+});
+
+var FORM_IDS = ['area','wallA','winA','roofA','floorA','wallM','wallT','insM','insT','winM','heat','price','tin'];
+function snapshot(){ return FORM_IDS.map(function(id){ return String($('#'+id).value); }).join('|'); }
+var DEFAULT_SNAP = snapshot();
+FORM_IDS.forEach(function(id){
+  ['change','input'].forEach(function(ev){
+    $('#'+id).addEventListener(ev, function(){
+      $('#exampleNote').classList.toggle('hidden', snapshot() !== DEFAULT_SNAP);
+    });
+  });
+});
+
+/* срок окупаемости словами: больше порога не выдаём за осмысленное число */
+function payText(back){
+  if (!isFinite(back)) return 'не окупается';
+  if (back > PAYBACK_MAX) return 'деньгами не окупается — больше ' + PAYBACK_MAX + ' лет';
+  return back.toFixed(1) + ' лет';
+}
+
+var STATE = null;
+
+function compute(){
+  var d = readInput();
+  if (d.wallA <= 0){ toast('Укажите площадь стен'); return null; }
+  /* Найдено на тесте: утеплитель выбран, а толщина 0 — расчёт молча его
+     не учитывал, а отчёт при этом писал, что утеплитель есть. */
+  var insMsg = insProblem(d);
+  if (insMsg){ showInsError(insMsg, true); toast(insMsg); return null; }
+
+  var rNow = wallR(d, d.ins.l, d.insT);
+  var sNow = season(d, rNow, d.win.r);
+  var cNow = cost(d, sNow.total);
+  var need = reqR(sNow.gsop);
+  var dew  = dewCheck(d, rNow);
+
+  /* три варианта: доля от требуемого сопротивления и материал */
+  var plans = [
+    {key:'eco', t:'Эконом',  cls:'opt--eco', ins:INS[2], k:0.85, win:false,
+     d:'Минимальное вложение: закрыть самые большие потери и выйти близко к норме.'},
+    {key:'opt', t:'Оптимум', cls:'opt--opt', ins:INS[4], k:1.00, win:false,
+     d:'Выход на требуемое сопротивление для вашего климата негорючим утеплителем.'},
+    {key:'max', t:'Максимум',cls:'opt--max', ins:INS[5], k:1.30, win:true,
+     d:'Запас по норме плюс замена окон: минимальный счёт и максимальный комфорт.'}
+  ];
+
+  var out = plans.map(function(p){
+    var target = need * p.k;
+    var add = Math.max(0, target - rNow);
+    var thick = Math.ceil((add * p.ins.l) * 1000 / 10) * 10;   /* округление до 10 мм */
+    if (thick < 30 && add > 0) thick = 30;
+    var rNew = wallR(d, p.ins.l, thick/1000) + (d.insT>0 && d.ins.l>0 ? d.insT/d.ins.l : 0);
+    /* Найдено на тесте: окна уже энергоэффективные, а «Максимум» всё равно
+       «менял» их на такие же и брал деньги за замену. */
+    var bestWin = WINS[WINS.length-1];
+    var upWin = p.win && d.win.r < bestWin.r;
+    var winR = upWin ? bestWin.r : d.win.r;
+    var sNew = season(d, rNew, winR);
+    var cNew = cost(d, sNew.total);
+    var matM2 = p.ins.p * (thick/50);
+    var invest = d.wallA * (matM2 + d.pWork + d.pFin) + (upWin ? d.winA * d.pWin : 0);
+    var save = cNow - cNew;
+    return {
+      plan:p, upWin:upWin, thick:thick, rNew:rNew, winR:winR, q:sNew.total, cost:cNew,
+      invest:invest, save:save, back: save>0 ? invest/save : Infinity,
+      cut: cNow>0 ? (save/cNow*100) : 0,
+      dew: dewCheck(d, rNew)
+    };
+  });
+
+  STATE = {d:d, rNow:rNow, sNow:sNow, cNow:cNow, need:need, dew:dew, opts:out,
+           example: snapshot() === DEFAULT_SNAP};
+  return STATE;
+}
+
+/* ─────────── вывод ─────────── */
+function render(){
+  var S = STATE, d = S.d;
+  $('#s-now').classList.remove('hidden');
+  $('#s-opts').classList.remove('hidden');
+  $('#s-ai').classList.remove('hidden');
+  $('#s-rep').classList.remove('hidden');
+
+  $('#nowTitle').textContent = (S.example ? 'Пример расчёта: ' : '') +
+    'дом ' + fmt(d.area) + ' м² в городе ' + d.city.n;
+  if (S.example) toast('Посчитан пример — замените данные на свои, чтобы увидеть свой дом');
+  $('#kR').textContent = S.rNow.toFixed(2);
+  $('#kRn').textContent = 'м²·°C/Вт · норма ' + S.need.toFixed(2);
+  $('#kQ').textContent = fmt(S.sNow.total);
+  $('#kC').textContent = fmt(S.cNow);
+  $('#kG').textContent = fmt(S.sNow.gsop);
+  $('#kGn').textContent = '°C·сут · сезон ' + d.city.z + ' дней';
+
+  /* таблица потерь */
+  var P = S.sNow.parts, tot = S.sNow.total;
+  var rows = [
+    ['Стены', P.wall], ['Окна', P.win], ['Кровля', P.roof],
+    ['Пол по грунту', P.floor], ['Вентиляция и щели', P.air]
+  ].sort(function(a,b){ return b[1]-a[1]; });
+  var tb = el('table',null,[
+    el('thead',null,el('tr',null,[
+      el('th',{text:'Через что'}), el('th.num',{text:'кВт·ч'}),
+      el('th.num',{text:'доля'}), el('th',{text:''})
+    ])),
+    el('tbody',null,rows.map(function(r){
+      var pct = tot>0 ? r[1]/tot*100 : 0;
+      return el('tr',null,[
+        el('td',{text:r[0]}),
+        el('td.num',{text:fmt(r[1])}),
+        el('td.num',{text:pct.toFixed(0)+'%'}),
+        el('td',{style:'width:34%'}, el('div.bar',null, el('i',{style:'width:'+pct.toFixed(0)+'%'})))
+      ]);
+    }))
+  ]);
+  clear($('#lossTable')).appendChild(tb);
+
+  /* проверки */
+  var ch = clear($('#checks'));
+  var okR = S.rNow >= S.need;
+  ch.appendChild(el('div.note'+(okR?'':' note--warn'),null,[
+    el('i',{text:okR?'✓':'!'}),
+    el('span',{html:'<b>Сопротивление стены '+(okR?'в норме':'ниже требуемого')+'.</b> '+
+      'Сейчас '+S.rNow.toFixed(2)+', требуется около '+S.need.toFixed(2)+' м²·°C/Вт для '+S.sNow.gsop.toFixed(0)+' градусо-суток.'})
+  ]));
+  ch.appendChild(el('div.note'+(S.dew.risk?' note--bad':''),null,[
+    el('i',{text:S.dew.risk?'!':'✓'}),
+    el('span',{html:'<b>'+(S.dew.risk?'Риск конденсата и плесени.':'Конденсат на стене не ожидается.')+'</b> '+
+      'При расчётной зиме '+d.city.td+' °C внутренняя поверхность стены около '+S.dew.tSi.toFixed(1)+
+      ' °C, точка росы при влажности 55% — '+S.dew.dew.toFixed(1)+' °C.'})
+  ]));
+  var perM2 = d.area>0 ? S.sNow.total/d.area : 0;
+  var cls = perM2>150?'note--bad':(perM2>100?'note--warn':'');
+  ch.appendChild(el('div.note'+(cls?' '+cls:''),null,[
+    el('i',{text:'i'}),
+    el('span',{html:'<b>'+fmt(perM2)+' кВт·ч на м² в год.</b> '+
+      (perM2>150?'Это много: дом почти не утеплён.':perM2>100?'Средний уровень для старого дома.':'Неплохо для существующей застройки.')})
+  ]));
+
+  /* варианты */
+  var best = S.opts.slice().filter(function(o){return isFinite(o.back) && o.back <= PAYBACK_MAX;})
+                   .sort(function(a,b){return a.back-b.back;})[0];
+  var box = clear($('#opts'));
+  S.opts.forEach(function(o){
+    var isBest = best && o===best;
+    box.appendChild(el('div.opt.'+o.plan.cls+(isBest?' opt--best':''),null,[
+      el('div.opt__bar'),
+      el('div.row',{style:'justify-content:space-between'},[
+        el('div.opt__t',{text:o.plan.t}),
+        isBest ? el('span.tag.tag--ok',{text:'Быстрее окупится'}) : null
+      ]),
+      el('p.muted',{style:'margin:0',text:(o.plan.win && !o.upWin)
+        ? 'Запас по норме. Окна у вас уже энергоэффективные, поэтому утепляем только стены.'
+        : o.plan.d}),
+      el('div',null,[
+        el('div.muted',{text:'Экономия в год'}),
+        el('div.big',{style:'color:var(--warm2)',text:fmt(o.save)+' тг'}),
+        el('div.muted',{text:'это −'+o.cut.toFixed(0)+'% к счёту'})
+      ]),
+      el('dl',null,[
+        el('div',null,[el('dt',{text:'Утеплитель'}),       el('dd',{text:o.plan.ins.n})]),
+        el('div',null,[el('dt',{text:'Толщина'}),          el('dd',{text:o.thick+' мм'})]),
+        el('div',null,[el('dt',{text:'Станет R'}),         el('dd',{text:o.rNew.toFixed(2)+' м²·°C/Вт'})]),
+        el('div',null,[el('dt',{text:'Окна'}),             el('dd',{text:o.upWin?'замена на энергопакет':(o.plan.win?'уже энергоэффективные — менять не нужно':'оставляем как есть')})]),
+        el('div',null,[el('dt',{text:'Вложения'}),         el('dd',{text:fmt(o.invest)+' тг'})]),
+        el('div',null,[el('dt',{text:'Окупится за'}),      el('dd',{text:payText(o.back)})]),
+        el('div',null,[el('dt',{text:'Счёт станет'}),      el('dd',{text:fmt(o.cost)+' тг за сезон'})])
+      ]),
+      o.dew.risk ? el('div.note.note--warn',null,[el('i',{text:'!'}),
+        el('span',{text:'Даже с этим утеплением остаётся риск конденсата — нужен расчёт по слоям.'})]) : null
+    ]));
+  });
+
+  /* Найдено на тесте: при окупаемости 60–88 лет подсказка винила «заниженный
+     тариф», хотя причина — дешёвое топливо и мягкая зима. */
+  var longest = S.opts.every(function(o){ return !isFinite(o.back) || o.back > 15; });
+  var perKwh = d.price / (d.heat.kwh * d.heat.e);
+  var mild = S.sNow.gsop < 3500;
+  var why = 'Тепло обходится вам примерно в ' + perKwh.toFixed(1) + ' тг за кВт·ч' +
+    (mild ? (', а зима в городе ' + d.city.n + ' мягкая') : '') +
+    ' — поэтому экономия в тенге получается небольшой. Это не ошибка расчёта. ' +
+    'Смысл утепления в таком доме в другом: тёплые стены без сырости и плесени и защита от роста тарифов. ' +
+    (S.dew.risk ? 'У вас сейчас есть риск конденсата — это довод за утепление важнее денег. ' : '') +
+    'Если ваш тариф выше указанного — поправьте цену топлива, окупаемость пересчитается.';
+  clear($('#optNote')).appendChild(
+    el('div.note'+(longest?' note--warn':''),null,[el('i',{text:longest?'!':'i'}),
+      el('span',{text: longest ? why
+        : 'Окупаемость считается только по экономии топлива. Рост цен на энергию, прибавка к комфорту и исчезновение сырости в расчёт не входят — реальная выгода обычно выше.'})]));
+
+  $('#repPre').textContent = report();
+  $('#s-now').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+/* ─────────── отчёт ─────────── */
+function report(){
+  var S=STATE; if(!S) return '';
+  var d=S.d, L=[];
+  L.push('TEPLODOM AI — РАСЧЁТ УТЕПЛЕНИЯ');
+  L.push('Команда Invincible · группа РПЗС 25-2');
+  L.push('Дата: ' + new Date().toLocaleDateString('ru-RU'));
+  L.push('');
+  if (S.example) L.push('ВНИМАНИЕ: посчитан пример с данными по умолчанию, а не конкретный дом.');
+  L.push('ИСХОДНЫЕ ДАННЫЕ');
+  L.push('  Город: ' + d.city.n + ' (средняя за сезон ' + d.city.t + ' °C, ' + d.city.z + ' суток, расчётная ' + d.city.td + ' °C)');
+  L.push('  Отапливаемая площадь: ' + fmt(d.area) + ' м²');
+  L.push('  Стены: ' + d.wall.n + ', ' + fmt(d.wallT*1000) + ' мм, площадь ' + fmt(d.wallA) + ' м²');
+  L.push('  Утеплитель сейчас: ' + d.ins.n + (d.ins.l>0 ? (', ' + fmt(d.insT*1000) + ' мм') : ''));
+  L.push('  Окна: ' + d.win.n + ', ' + fmt(d.winA) + ' м²');
+  L.push('  Кровля ' + fmt(d.roofA) + ' м², пол ' + fmt(d.floorA) + ' м²');
+  L.push('  Отопление: ' + d.heat.n + ', ' + fmt(d.price,1) + ' ' + d.heat.u);
+  L.push('');
+  L.push('СЕЙЧАС');
+  L.push('  Сопротивление стены: ' + S.rNow.toFixed(2) + ' м²·°C/Вт (требуется ' + S.need.toFixed(2) + ')');
+  L.push('  Градусо-сутки: ' + fmt(S.sNow.gsop));
+  L.push('  Расход тепла: ' + fmt(S.sNow.total) + ' кВт·ч за сезон');
+  L.push('  Плата за отопление: ' + fmt(S.cNow) + ' тг за сезон');
+  L.push('  Удельный расход: ' + fmt(S.sNow.total/(d.area||1)) + ' кВт·ч/м² в год');
+  L.push('  Внутренняя поверхность стены: ' + S.dew.tSi.toFixed(1) + ' °C, точка росы ' + S.dew.dew.toFixed(1) + ' °C' +
+         (S.dew.risk ? ' — РИСК КОНДЕНСАТА' : ' — конденсат не ожидается'));
+  L.push('');
+  L.push('КУДА УХОДИТ ТЕПЛО');
+  var P=S.sNow.parts, t=S.sNow.total;
+  [['Стены',P.wall],['Окна',P.win],['Кровля',P.roof],['Пол',P.floor],['Вентиляция',P.air]]
+    .sort(function(a,b){return b[1]-a[1];})
+    .forEach(function(r){ L.push('  ' + r[0] + ': ' + fmt(r[1]) + ' кВт·ч (' + (t>0?(r[1]/t*100).toFixed(0):0) + '%)'); });
+  L.push('');
+  L.push('ВАРИАНТЫ УТЕПЛЕНИЯ');
+  S.opts.forEach(function(o,i){
+    L.push('  ' + (i+1) + '. ' + o.plan.t.toUpperCase());
+    L.push('     Утеплитель: ' + o.plan.ins.n + ', ' + o.thick + ' мм');
+    L.push('     Станет R: ' + o.rNew.toFixed(2) + ' м²·°C/Вт' +
+           (o.upWin ? '; окна заменяются' : (o.plan.win ? '; окна уже энергоэффективные, не меняются' : '')));
+    L.push('     Вложения: ' + fmt(o.invest) + ' тг');
+    L.push('     Экономия: ' + fmt(o.save) + ' тг в год (−' + o.cut.toFixed(0) + '%)');
+    L.push('     Окупаемость: ' + payText(o.back));
+  });
+  L.push('');
+  L.push('ОГРАНИЧЕНИЯ');
+  L.push('  Расчёт оценочный, по усреднённой геометрии. Не заменяет теплотехнический раздел проекта');
+  L.push('  и обследование. Климатические данные справочные и требуют сверки с действующей редакцией');
+  L.push('  СП РК. Теплопроводность приведена для сухого состояния материалов. Цены задаются');
+  L.push('  пользователем и не являются рыночным прайсом. Все числа получены кодом, не языковой моделью.');
+  return L.join('\n');
+}
+
+/* ─────────── слой ИИ ─────────── */
+var capCache = {};
+function cap(name){
+  if (!capCache[name]) capCache[name] = (async function(){
+    try{
+      if (!window.claude || typeof window.claude.use!=='function') return null;
+      return await window.claude.use(name);
+    }catch(e){ return null; }
+  })();
+  return capCache[name];
+}
+
+function facts(){
+  var S=STATE, d=S.d;
+  var L=[];
+  L.push('Город: '+d.city.n+', отопительный период '+d.city.z+' суток при средней '+d.city.t+' °C, расчётная зимняя '+d.city.td+' °C.');
+  L.push('Дом '+fmt(d.area)+' м². Стены: '+d.wall.n+', '+fmt(d.wallT*1000)+' мм, площадь '+fmt(d.wallA)+' м². Утеплитель сейчас: '+d.ins.n+(d.ins.l>0?(', '+fmt(d.insT*1000)+' мм'):'')+'.');
+  L.push('Окна: '+d.win.n+', '+fmt(d.winA)+' м². Отопление: '+d.heat.n+'.');
+  L.push('Сопротивление стены сейчас '+S.rNow.toFixed(2)+' при требуемом '+S.need.toFixed(2)+' м²·°C/Вт.');
+  L.push('Расход за сезон '+fmt(S.sNow.total)+' кВт·ч, это '+fmt(S.cNow)+' тенге.');
+  L.push('Удельный расход '+fmt(S.sNow.total/(d.area||1))+' кВт·ч на м² в год.');
+  var P=S.sNow.parts,t=S.sNow.total;
+  L.push('Структура потерь: стены '+(P.wall/t*100).toFixed(0)+'%, окна '+(P.win/t*100).toFixed(0)+
+         '%, кровля '+(P.roof/t*100).toFixed(0)+'%, пол '+(P.floor/t*100).toFixed(0)+
+         '%, вентиляция '+(P.air/t*100).toFixed(0)+'%.');
+  L.push('Внутренняя поверхность стены '+S.dew.tSi.toFixed(1)+' °C при точке росы '+S.dew.dew.toFixed(1)+
+         ' °C — '+(S.dew.risk?'есть риск конденсата':'конденсата не ожидается')+'.');
+  S.opts.forEach(function(o){
+    L.push('Вариант «'+o.plan.t+'»: '+o.plan.ins.n+' '+o.thick+' мм, станет R='+o.rNew.toFixed(2)+
+           ', вложения '+fmt(o.invest)+' тг, экономия '+fmt(o.save)+' тг в год, окупаемость '+
+           payText(o.back) + (o.upWin ? ', с заменой окон' : '') + '.');
+  });
+  return L.join('\n');
+}
+
+function skeleton(host){
+  clear(host);
+  [92,78,86,70].forEach(function(w){
+    host.appendChild(el('div.skel',{style:'width:'+w+'%;margin-bottom:9px'}));
+  });
+}
+
+async function askModel(prompt, host, opts){
+  var s = await cap('sample');
+  if (!s){
+    clear(host).appendChild(el('div.note.note--warn',null,[el('i',{text:'!'}),
+      el('span',{text:'Модель недоступна в этом просмотре, объяснение не получено. Весь расчёт выше сделан кодом и остаётся верным.'})]));
+    return;
+  }
+  skeleton(host);
+  try{
+    var r = await s(prompt, Object.assign({modelTier:'default'}, opts||{}));
+    clear(host).appendChild(el('div.ai__body',{text:(r&&r.text)||''}));
+  }catch(e){
+    var code = e && e.code;
+    var msg = code==='rate_limited' ? 'Слишком много запросов подряд. Подождите минуту.'
+            : code==='not_granted'  ? 'Доступ к модели не предоставлен в этом просмотре.'
+            : ((e&&e.message)||'Запрос к модели не прошёл.');
+    clear(host).appendChild(el('div.note.note--bad',null,[el('i',{text:'!'}),el('span',{text:msg})]));
+  }
+}
+
+var RULES = 'Ты — консультант сервиса TeploDom AI по утеплению домов в Казахстане. ' +
+  'Все числа ниже уже посчитаны инженерным кодом по теплотехническим формулам. ' +
+  'НЕ ПЕРЕСЧИТЫВАЙ их и не придумывай новые цифры: используй только те, что даны. ' +
+  'Если чего-то в данных нет — так и скажи. Пиши простым языком, без формул, ' +
+  'как будто объясняешь хозяину дома, который не инженер. Коротко: 4–6 абзацев. ' +
+  'Обязательно скажи, что это оценка, а не проект.';
+
+$('#explain').addEventListener('click', function(){
+  if (!STATE){ toast('Сначала нажмите «Рассчитать»'); return; }
+  askModel(RULES + '\n\nДАННЫЕ РАСЧЁТА:\n' + facts() +
+    '\n\nОбъясни хозяину дома: много ли он тратит, где главная утечка, какой вариант ты бы ' +
+    'советовал именно для его города и почему, и на что обратить внимание при работах.',
+    $('#aiOut'));
+});
+
+$('#explainEn').addEventListener('click', function(){
+  if (!STATE){ toast('Press «Рассчитать» first'); return; }
+  askModel('You are a home insulation consultant for TeploDom AI in Kazakhstan. ' +
+    'All numbers below were computed by engineering code. DO NOT recalculate them and do not ' +
+    'invent new figures. Write in plain English for a homeowner, 4-6 short paragraphs. ' +
+    'State clearly that this is an estimate, not a design project.\n\nCALCULATION DATA:\n' + facts() +
+    '\n\nExplain: how much is being wasted, where the main heat leak is, which option you would ' +
+    'recommend for this city and why, and what to watch out for during the work.',
+    $('#aiOut'));
+});
+
+$('#ask').addEventListener('click', function(){
+  if (!STATE){ toast('Сначала нажмите «Рассчитать»'); return; }
+  var q = $('#q').value.trim();
+  if (!q){ toast('Напишите вопрос'); return; }
+  askModel(RULES + '\n\nДАННЫЕ РАСЧЁТА:\n' + facts() +
+    '\n\nВОПРОС ХОЗЯИНА ДОМА: "' + q + '"\n\nОтветь на вопрос, опираясь только на эти данные. ' +
+    'Если данных для ответа не хватает — скажи, чего именно не хватает.', $('#qOut'));
+});
+$('#q').addEventListener('keydown', function(e){ if(e.key==='Enter') $('#ask').click(); });
+
+/* распознавание фото */
+$('#shot').addEventListener('change', async function(){
+  var f = this.files && this.files[0];
+  if (!f) return;
+  var host = $('#shotOut');
+  var s = await cap('sample');
+  if (!s){
+    clear(host).appendChild(el('div.note.note--warn',null,[el('i',{text:'!'}),
+      el('span',{text:'Модель недоступна в этом просмотре — заполните поля вручную. Расчёт от этого не страдает.'})]));
+    return;
+  }
+  var lim = null;
+  try{ lim = await s.limits(); }catch(e){}
+  if (!lim || !lim.images){
+    clear(host).appendChild(el('div.note.note--warn',null,[el('i',{text:'!'}),
+      el('span',{text:'Модель в этом просмотре не принимает изображения — заполните поля вручную.'})]));
+    return;
+  }
+  skeleton(host);
+  try{
+    var blob = await shrink(f, 1100);
+    var r = await s.json(
+      'Ты — помощник сервиса TeploDom AI. На снимке дом или его чертёж. ' +
+      'Определи только то, что реально видно. Не выдумывай: если чего-то не видно, ставь null. ' +
+      'Верни ТОЛЬКО JSON по схеме: ' +
+      '{"wallMaterial":string|null,"floors":number|null,"approxWallArea":number|null,' +
+      '"approxWindowArea":number|null,"windows":string|null,"condition":string|null,' +
+      '"notes":string,"uncertain":[string]} ' +
+      'approxWallArea и approxWindowArea — грубая оценка в квадратных метрах или null. ' +
+      'notes — одна-две фразы о доме по-русски. uncertain — что по фото определить нельзя.',
+      {images:[blob], modelTier:'default'});
+
+    clear(host);
+    var list = el('div.grid',{style:'gap:10px'});
+    function line(k,v){ return v ? el('div.row',{style:'gap:8px'},[
+      el('span.muted',{style:'min-width:150px',text:k}), el('b',{text:String(v)})]) : null; }
+    [['Материал стен', r.wallMaterial],['Этажей', r.floors],
+     ['Стены примерно, м²', r.approxWallArea],['Окна примерно, м²', r.approxWindowArea],
+     ['Окна', r.windows],['Состояние', r.condition]
+    ].forEach(function(p){ var n=line(p[0],p[1]); if(n) list.appendChild(n); });
+
+    host.appendChild(el('div.card.card--flat',null,[
+      el('div.row',{style:'justify-content:space-between'},[
+        el('b',{text:'Что увидел ИИ'}), el('span.tag.tag--ai',{text:'Ответ модели'})]),
+      r.notes ? el('p',{style:'margin:10px 0 0;color:var(--ink2)',text:String(r.notes)}) : null,
+      list,
+      (r.approxWallArea||r.approxWindowArea) ? el('div.row',{style:'margin-top:6px'},
+        el('button.btn.btn--sm',{type:'button',onclick:function(){
+          if (r.approxWallArea) $('#wallA').value = Math.round(r.approxWallArea);
+          if (r.approxWindowArea) $('#winA').value = Math.round(r.approxWindowArea);
+          toast('Подставил в форму — проверьте числа');
+        }},'Подставить в форму')) : null,
+      Array.isArray(r.uncertain) && r.uncertain.length ? el('div',{style:'margin-top:8px'},[
+        el('div.muted',{text:'По фото определить нельзя:'}),
+        el('ul',{style:'margin:6px 0 0;padding-left:20px;color:var(--ink3);font-size:.85rem'},
+          r.uncertain.filter(function(x){return typeof x==='string';}).map(function(x){return el('li',{text:x});}))
+      ]) : null,
+      el('div.note',{style:'margin-top:10px'},[el('i',{text:'i'}),
+        el('span',{text:'Это оценка по фотографии, а не обмер. Площади обязательно проверьте рулеткой — от них зависит весь расчёт.'})])
+    ]));
+  }catch(e){
+    clear(host).appendChild(el('div.note.note--bad',null,[el('i',{text:'!'}),
+      el('span',{text:(e&&e.message)||'Не удалось разобрать снимок.'})]));
+  }
+});
+
+function shrink(file, maxSide){
+  return new Promise(function(resolve, reject){
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function(){
+      var k = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+      var c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth*k); c.height = Math.round(img.naturalHeight*k);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(function(b){ b ? resolve(b) : reject(new Error('Не удалось прочитать файл')); }, 'image/jpeg', 0.85);
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error('Это не изображение')); };
+    img.src = url;
+  });
+}
+
+/* ─────────── отчёт: сохранение ─────────── */
+$('#dl').addEventListener('click', async function(){
+  if (!STATE){ toast('Сначала рассчитайте'); return; }
+  var txt = report();
+  var d = await cap('downloads');
+  var name = 'teplodom-' + STATE.d.city.n.toLowerCase() + '.txt';
+  if (d){
+    try{ await d.save({filename:name, data:txt, mimeType:'text/plain'}); toast('Отчёт сохранён'); return; }
+    catch(e){}
+  }
+  var blob = new Blob([txt], {type:'text/plain;charset=utf-8'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+  toast('Отчёт сохранён');
+});
+$('#prt').addEventListener('click', function(){ window.print(); });
+$('#cp').addEventListener('click', async function(){
+  if (!STATE){ toast('Сначала рассчитайте'); return; }
+  try{ await navigator.clipboard.writeText(report()); toast('Скопировано'); }
+  catch(e){ toast('Браузер не дал доступ к буферу обмена'); }
+});
+
+/* ─────────── запуск ─────────── */
+$('#calc').addEventListener('click', function(){ if (compute()) render(); });
+['#pWork','#pFin','#pWin'].forEach(function(s){
+  $(s).addEventListener('change', function(){ if (STATE && compute()) render(); });
+});
+
+})();
+</script>
+</body>
+</html>
